@@ -1,33 +1,64 @@
-// Tests validation of all JSON responses returned by the LLM.
 package tests;
 
+import validation.JsonResponseValidator;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
 public class JsonResponseValidatorTest {
+    private final JsonResponseValidator validator = new JsonResponseValidator();
 
-    // Verifies complete quiz JSON is accepted.
+    @Test
     public void acceptsValidQuizJson() {
+        String json = """
+                {"questions":[{"question":"Which is a language?","type":"multiple-choice",
+                "choices":["Java","CPU","RAM","SSD"],"answer":"Java"}]}
+                """;
+        assertDoesNotThrow(() -> validator.validateQuizJson(json, "multiple-choice"));
     }
 
-    // Verifies complete true/false JSON is accepted.
+    @Test
     public void acceptsValidTrueFalseJson() {
+        String json = """
+                {"questions":[{"question":"Java is a language","type":"true-false","answer":true},
+                {"question":"Java is hardware","type":"true-false","answer":false}]}
+                """;
+        assertDoesNotThrow(() -> validator.validateQuizJson(json, "true-false"));
     }
 
-    // Verifies complete flashcard JSON is accepted.
+    @Test
     public void acceptsValidFlashcardJson() {
+        assertDoesNotThrow(() -> validator.validateFlashcardJson(
+                "{\"flashcards\":[{\"question\":\"What is Java?\",\"answer\":\"A language\"}]}"));
     }
 
-    // Verifies complete answer JSON is accepted.
+    @Test
     public void acceptsValidAnswerJson() {
+        assertDoesNotThrow(() -> validator.validateAnswerJson("{\"found\":true,\"answer\":\"Java\"}"));
+        assertDoesNotThrow(() -> validator.validateAnswerJson("{\"found\":false,\"answer\":\"Not in material\"}"));
     }
 
-    // Verifies malformed JSON is rejected.
+    @Test
     public void rejectsMalformedJson() {
+        assertThrows(IllegalArgumentException.class, () -> validator.validateFlashcardJson("{\"flashcards\":["));
+        assertThrows(IllegalArgumentException.class, () -> validator.validateQuizJson("not JSON", "multiple-choice"));
+        assertThrows(IllegalArgumentException.class, () -> validator.validateAnswerJson(""));
     }
 
-    // Verifies JSON missing required fields is rejected.
+    @Test
     public void rejectsMissingRequiredFields() {
+        assertThrows(IllegalArgumentException.class, () -> validator.validateQuizJson(
+                "{\"questions\":[{\"question\":\"Java?\",\"type\":\"true-false\"}]}", "true-false"));
+        assertThrows(IllegalArgumentException.class, () -> validator.validateFlashcardJson(
+                "{\"flashcards\":[{\"question\":\"Java?\"}]}"));
+        assertThrows(IllegalArgumentException.class, () -> validator.validateAnswerJson("{\"answer\":\"Java\"}"));
+        assertThrows(IllegalArgumentException.class, () -> validator.validateFlashcardJson("{\"flashcards\":[]}"));
     }
 
-    // Verifies true/false answers other than true or false are rejected.
+    @Test
     public void rejectsInvalidTrueFalseAnswer() {
+        for (String answer : new String[]{"\"true\"", "1", "null", "\"maybe\""}) {
+            String json = "{\"questions\":[{\"question\":\"Java?\",\"type\":\"true-false\",\"answer\":" + answer + "}]}";
+            assertThrows(IllegalArgumentException.class, () -> validator.validateQuizJson(json, "true-false"));
+        }
     }
 }

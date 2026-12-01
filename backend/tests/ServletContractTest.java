@@ -47,7 +47,7 @@ public class ServletContractTest {
         try {
             MaterialService material = new MaterialService(manager) {
                 @Override
-                public String startPdfProcessing(String path, String name, String type, long size) {
+                public String startPdfProcessing(long ownerId, String path, String name, String type, long size) {
                     try {
                         assertEquals("notes.pdf", name);
                         assertEquals("application/pdf", type);
@@ -72,7 +72,7 @@ public class ServletContractTest {
     public void rejectsGenerationWithoutReadyMaterial() throws Exception {
         // Verify HTTP mapping when the service reports unavailable material.
         QuizService quiz = new QuizService(null, null, null, null) {
-            @Override public String startQuizGeneration(String id, String type) {
+            @Override public String startQuizGeneration(long userId, String id, String type) {
                 assertEquals("material-1", id);
                 assertEquals("multiple-choice", type);
                 throw new IllegalStateException("The material is not ready for generation.");
@@ -83,7 +83,7 @@ public class ServletContractTest {
         assertEquals(503, reply.status);
         assertEquals("The material is not ready for generation.", reply.json().getString("error"));
         FlashcardService flash = new FlashcardService(null, null, null, null) {
-            @Override public String startFlashcardGeneration(String id) {
+            @Override public String startFlashcardGeneration(long userId, String id) {
                 assertEquals("material-1", id);
                 throw new IllegalStateException("The material is not ready for generation.");
             }
@@ -120,7 +120,7 @@ public class ServletContractTest {
     @Test
     public void deletesFlashcard() throws Exception {
         FlashcardService service = new FlashcardService(null, null, null, null) {
-            @Override public void deleteFlashcard(long id) {
+            @Override public void deleteFlashcard(long userId, long id) {
                 if (id == 99L) throw new IllegalArgumentException("Flashcard not found.");
                 assertEquals(7L, id);
             }
@@ -136,8 +136,8 @@ public class ServletContractTest {
 
     @Test
     public void deletesQuiz() throws Exception {
-        QuizService service = new QuizService(null, null, null, null, 1L) {
-            @Override public void deleteQuiz(long id) {
+        QuizService service = new QuizService(null, null, null, null) {
+            @Override public void deleteQuiz(long userId, long id) {
                 if (id == 99L) throw new IllegalArgumentException("Quiz not found.");
                 assertEquals(7L, id);
             }

@@ -171,10 +171,17 @@ public class ServletContractTest {
         ServletConfig config = stub(ServletConfig.class, (name, args) ->
                 name.equals("getServletContext") ? context : null);
         servlet.init(config);
+        HttpSession session = stub(HttpSession.class, (name, args) -> {
+            if ("getAttribute".equals(name) && "userId".(args[0])) {
+                return 1L;
+            }
+            return null;
+        });
         HttpServletRequest request = stub(HttpServletRequest.class, (name, args) -> switch (name) {
             case "getMethod" -> method;
             case "getPathInfo" -> path;
             case "getParameter" -> params.get(args[0]);
+            case "getSession" -> session;
             case "getPart" -> part;
             case "getDateHeader" -> -1L;
             default -> null;

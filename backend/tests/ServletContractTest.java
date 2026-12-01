@@ -172,7 +172,7 @@ public class ServletContractTest {
                 name.equals("getServletContext") ? context : null);
         servlet.init(config);
         HttpSession session = stub(HttpSession.class, (name, args) -> {
-            if ("getAttribute".equals(name) && "userId".(args[0])) {
+            if ("getAttribute".equals(name) && "userId".equals(args[0])) {
                 return 1L;
             }
             return null;

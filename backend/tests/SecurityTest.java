@@ -23,7 +23,7 @@ public class SecurityTest {
         requireTestDatabase();
         try (Fixture fixture = new Fixture()) {
             String text = "O'Reilly'); --";
-            fixture.dao.saveFlashcard(fixture.userId, text, "Answer");
+            fixture.dao.saveFlashcard(fixture.userId, 1L, text, "Answer");
             var ids = fixture.dao.getFlashcardIDsByUserID(fixture.userId);
             assertEquals(1, ids.size());
             Flashcards card = fixture.dao.getFlashcardByID(ids.get(0), fixture.userId);
@@ -37,8 +37,8 @@ public class SecurityTest {
     public void protectsUnrelatedRowsDuringDelete() throws Exception {
         requireTestDatabase();
         try (Fixture owner = new Fixture(); Fixture other = new Fixture()) {
-            owner.dao.saveFlashcard(owner.userId, "Keep me", "Answer");
-            other.dao.saveFlashcard(other.userId, "Other card", "Answer");
+            owner.dao.saveFlashcard(owner.userId, 1L, "Keep me", "Answer");
+            other.dao.saveFlashcard(other.userId, 1L, "Other card", "Answer");
             long cardId = owner.dao.getFlashcardIDsByUserID(owner.userId).get(0);
             long otherId = other.dao.getFlashcardIDsByUserID(other.userId).get(0);
             assertFalse(owner.dao.deleteFlashcardByID(-1L, owner.userId));

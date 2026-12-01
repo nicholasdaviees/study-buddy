@@ -71,7 +71,7 @@ public class ServletContractTest {
     @Test
     public void rejectsGenerationWithoutReadyMaterial() throws Exception {
         // Verify HTTP mapping when the service reports unavailable material.
-        QuizService quiz = new QuizService(null, null, null, null, 1L) {
+        QuizService quiz = new QuizService(null, null, null, null) {
             @Override public String startQuizGeneration(String id, String type) {
                 assertEquals("material-1", id);
                 assertEquals("multiple-choice", type);
@@ -82,7 +82,7 @@ public class ServletContractTest {
                 Map.of("materialId", "material-1", "questionType", "multiple-choice"), null);
         assertEquals(503, reply.status);
         assertEquals("The material is not ready for generation.", reply.json().getString("error"));
-        FlashcardService flash = new FlashcardService(null, null, null, null, 1L) {
+        FlashcardService flash = new FlashcardService(null, null, null, null) {
             @Override public String startFlashcardGeneration(String id) {
                 assertEquals("material-1", id);
                 throw new IllegalStateException("The material is not ready for generation.");
@@ -119,7 +119,7 @@ public class ServletContractTest {
 
     @Test
     public void deletesFlashcard() throws Exception {
-        FlashcardService service = new FlashcardService(null, null, null, null, 1L) {
+        FlashcardService service = new FlashcardService(null, null, null, null) {
             @Override public void deleteFlashcard(long id) {
                 if (id == 99L) throw new IllegalArgumentException("Flashcard not found.");
                 assertEquals(7L, id);

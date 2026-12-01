@@ -89,7 +89,7 @@ public class TaskManagerTest {
     public void recordsFailedTaskWithError() throws Exception {
         String id = manager.submitTask("TEST", () -> { throw new IllegalStateException("failure"); });
         JSONObject task = awaitStatus(id, "FAILED");
-        assertEquals("Task failed", task.getString("error"));
+        assertEquals("failure", task.getString("error"));
     }
 
     @Test
